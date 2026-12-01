@@ -41,15 +41,41 @@ final class Cues {
         releasing?.cancel()
         busy += 1
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default,
-                                 options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
+        // While the music is held for a rest the session stays as it is (3.6).
+        if !holdingMusic {
+            try? session.setCategory(.playback, mode: .default,
+                                     options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
+        }
         try? session.setActive(true)
+    }
+
+    /// 3.6 (his pick): during a gym rest his music is paused — the app holds the sound on its own
+    /// (not mixed), which makes Spotify and the others pause; letting go tells them to play on.
+    private var holdingMusic = false
+
+    func holdMusic(_ on: Bool) {
+        guard !quiet else { return }
+        if on {
+            guard sounds.pauseMusicInRest, !holdingMusic else { return }
+            holdingMusic = true
+            releasing?.cancel()
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.playback, mode: .default, options: [])
+            try? session.setActive(true)
+        } else {
+            guard holdingMusic else { return }
+            holdingMusic = false
+            // A word still playing ("Set 2") lets go when it ends (cueFinished).
+            if busy == 0 {
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            }
+        }
     }
 
     /// The word or sound is over: when nothing else plays, the music goes back up.
     private func cueFinished() {
         busy = max(0, busy - 1)
-        guard busy == 0 else { return }
+        guard busy == 0, !holdingMusic else { return }
         releasing?.cancel()
         // A short pause, so Three, Two, One do not make the music pump up and down between words.
         releasing = Task { @MainActor in
@@ -89,6 +115,7 @@ final class Cues {
         guard !quiet else { return }
         releasing?.cancel()
         busy = 0
+        holdingMusic = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

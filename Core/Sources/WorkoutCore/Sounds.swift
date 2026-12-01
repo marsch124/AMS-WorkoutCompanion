@@ -34,20 +34,29 @@ public struct SoundChoice: Codable, Equatable, Sendable {
     public var restSound: RestSound
     public var buzz: Buzz
     public var spokenCountdown: Bool
+    /// 3.6 (his pick): his music (Spotify …) pauses when a gym rest starts and comes back when it ends.
+    public var pauseMusicInRest: Bool
+    /// 3.6 (his pick): two quick nods with AirPods Pro, 3 or Max in = Set done. Off until he switches it on.
+    public var nodSetDone: Bool
 
-    public init(restSound: RestSound = .soft, buzz: Buzz = .strong, spokenCountdown: Bool = true) {
+    public init(restSound: RestSound = .soft, buzz: Buzz = .strong, spokenCountdown: Bool = true,
+                pauseMusicInRest: Bool = true, nodSetDone: Bool = false) {
         self.restSound = restSound
         self.buzz = buzz
         self.spokenCountdown = spokenCountdown
+        self.pauseMusicInRest = pauseMusicInRest
+        self.nodSetDone = nodSetDone
     }
 
-    private enum CodingKeys: String, CodingKey { case restSound, buzz, spokenCountdown }
+    private enum CodingKeys: String, CodingKey { case restSound, buzz, spokenCountdown, pauseMusicInRest, nodSetDone }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         restSound = (try? c.decodeIfPresent(RestSound.self, forKey: .restSound)) ?? .soft
         buzz = (try? c.decodeIfPresent(Buzz.self, forKey: .buzz)) ?? .strong
         spokenCountdown = (try? c.decodeIfPresent(Bool.self, forKey: .spokenCountdown)) ?? true
+        pauseMusicInRest = (try? c.decodeIfPresent(Bool.self, forKey: .pauseMusicInRest)) ?? true
+        nodSetDone = (try? c.decodeIfPresent(Bool.self, forKey: .nodSetDone)) ?? false
     }
 }
 

@@ -203,6 +203,8 @@ struct MachineScreen: View {
         .noSwipeBack()
         // A locked iPhone still buzzes when the rest is over (since 1.8).
         .onChange(of: restEnd) { _, end in
+            // 3.6: his music pauses for the rest and comes back when it ends (Settings › Sounds).
+            Cues.shared.holdMusic(end != nil)
             RestAlarm.set(end, "Set \(today.count + 1) on \(machine?.name ?? "the machine")")
             // …and the countdown on the lock screen and in the Dynamic Island (since 1.15).
             RestLive.show(end.map {
@@ -213,6 +215,14 @@ struct MachineScreen: View {
         .onDisappear {
             RestAlarm.set(nil, "")
             RestLive.show(nil)
+            Cues.shared.holdMusic(false)
+            HeadNod.shared.stop()
+            RemoteSetDone.handler = nil
+        }
+        // 3.6 (his picks): Set done hands-free — two nods with AirPods in, or "Hey Siri, set done in Workout Companion".
+        .onAppear {
+            RemoteSetDone.handler = { remoteSetDone() }
+            HeadNod.shared.start { _ = remoteSetDone() }
         }
         .onReceive(clock) { t in
             now = t
@@ -989,6 +999,15 @@ struct MachineScreen: View {
             restEnd = restLength > 0 ? Date().addingTimeInterval(restLength) : nil
             now = Date()
         }
+    }
+
+    /// Set done from a nod or Siri (3.6): only on a weight or reps machine while a set is waiting.
+    private func remoteSetDone() -> String {
+        guard !isTime else { return "On \(machine?.name ?? "this machine") tap Done on the screen." }
+        guard restEnd == nil else { return "Still resting — the next set comes after the rest." }
+        let number = today.count + 1
+        setDone()
+        return "Set \(number) done."
     }
 
     private func setDone() {

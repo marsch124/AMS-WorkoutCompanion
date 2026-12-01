@@ -110,7 +110,7 @@ final class WorkoutCompanionUITests: XCTestCase {
         XCTAssertTrue(version.waitForExistence(timeout: 5))
         XCTAssertTrue(version.label.hasPrefix("3.4 ("), version.label)
         app.buttons["settings-new"].tap()
-        XCTAssertTrue(app.staticTexts["whatsnew-3.5"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["whatsnew-3.6"].waitForExistence(timeout: 5))
     }
 
     func testANewWorkoutCanBeCancelled() {

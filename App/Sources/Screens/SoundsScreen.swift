@@ -33,6 +33,21 @@ struct SoundsScreen: View {
             } footer: {
                 Text("Says three, two, one and the halfway point in interval workouts.")
             }
+            // 3.6, his music round.
+            Section {
+                Toggle("Pause music during rests", isOn: $draft.pauseMusicInRest)
+                    .tint(Theme.accent)
+                    .accessibilityIdentifier("sounds-pause-music")
+            } footer: {
+                Text("At the gym your music pauses when a rest starts and plays on when it ends. One press on the AirPods still stops or starts it at any time.")
+            }
+            Section {
+                Toggle("Double nod = Set done", isOn: $draft.nodSetDone)
+                    .tint(Theme.accent)
+                    .accessibilityIdentifier("sounds-nod")
+            } footer: {
+                Text("With AirPods Pro, 3 or Max in: nod twice, quickly, on a machine page to save the set. Or say \"Hey Siri, set done in Workout Companion\".")
+            }
         }
         .scrollContentBackground(.hidden)
         .readableWidth(680)

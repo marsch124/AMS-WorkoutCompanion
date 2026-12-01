@@ -856,3 +856,28 @@ One small release (version 3.1, build 1). The owner's apps AMS Triathlon Trainin
 ### Texts and tests
 - What's new (3.5): eight items plus "Nothing else changed". How it works updated: Logging a set, Getting stronger, On this machine, Machines for time, Session time, Next machine, Exercise done and one-hand buttons, Signs in this app (clock pill green running / grey "Paused"; "Leaves without saving").
 - `project.yml` MARKETING_VERSION 3.5. The version tests expect 3.5 first.
+
+## Version 3.6 — music pauses in a rest, double nod, Siri (1 Dec 2026)
+- Three asks from the owner (the music round).
+
+### A. Pause music during rests (Settings > Sounds, switch "Pause music during rests", ON by default)
+- **Before:** the app's audio only ducked other music (quieter while a cue spoke, back about 0.4 s later); the music played on through the rest.
+- **Now:** when Set done (or Done on a machine for time) starts a gym rest, the music (Spotify, Apple Music, a podcast ...) pauses. The rest voice still speaks (Thirty seconds, Twenty seconds, Ten seconds, Three, Two, One). When the rest ends, or on Skip, the "Set N" word plays and the music resumes by itself. Leaving the machine page during a rest also resumes the music. With the switch off, behaviour is as before 3.6 (ducking only).
+- Scope: gym rests at a machine. Choosing one particular Spotify playlist is NOT in 3.6; it needs a one-time Spotify sign-up first and is coming once Spotify is connected.
+
+### B. AirPods buttons
+- One press on the AirPods stops or starts the music at any time. This is not new: the app's sounds play alongside the music and never take over the AirPods buttons. Stated as a fact in How it works.
+- A double click on the AirPods cannot trigger Set done: while Spotify plays, the iPhone gives the double click to Spotify (next song). Hence C and D.
+
+### C. Double nod = Set done (Settings > Sounds, switch "Double nod = Set done", OFF by default)
+- Footnote under the switch: "With AirPods Pro, 3 or Max in: nod twice, quickly, on a machine page to save the set."
+- Works on the machine page of a weight or reps machine while a set is waiting. Not during a rest; not on a bike or treadmill (time machines).
+- Confirmed by the usual Set done sound and buzz. The first time the switch is used, iOS asks to allow Motion & Fitness for the app.
+
+### D. Siri
+- Phrases: "Hey Siri, set done in Workout Companion" and "Workout Companion set done". Same scope as C (machine page of a weight or reps machine, a set waiting).
+- Answers: "Set 2 done" (the number of the set saved) or, when no machine page is open, "Open a machine in Workout Companion first".
+
+### Texts and tests
+- What's new (3.6): six items (music pause, AirPods press, double nod, Siri, How it works note, "Nothing else changed"). How it works: new chapter "Music and AirPods" (before Rest voice); Rest voice mentions the pause. Signs in this app: nothing new has a mark or colour.
+- The version tests expect 3.6 first (`testWhatsNewIsNewestFirstAndStartsWithThisVersion`, UI test `whatsnew-3.6`).
