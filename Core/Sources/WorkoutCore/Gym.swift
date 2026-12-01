@@ -456,6 +456,13 @@ public struct GymLog: Codable, Equatable, Sendable {
     public static let topReps = 12
     /// The step of the weight buttons and of a suggestion, unless the machine has its own.
     public static let step = 2.5
+
+    /// A machine's own weight step (since 3.5 any value, his ask): rounded to the half kilo,
+    /// never below 0.5 kg or above 50 kg.
+    public static func cleanStep(_ kg: Double) -> Double {
+        guard kg.isFinite else { return step }
+        return min(50, max(0.5, (kg * 2).rounded() / 2))
+    }
     /// Rest between sets, before +15 s, unless the machine has its own.
     public static let restSeconds = 90
     /// A new machine's first set, before there is anything to go by.

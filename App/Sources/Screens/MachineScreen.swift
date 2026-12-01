@@ -167,7 +167,7 @@ struct MachineScreen: View {
         }
         .toolbar {
             // How long the session has been going, small at the top left (since 1.31, his ask).
-            ToolbarItem(placement: .topBarLeading) { SessionClockPill(day: day, gymID: gymID) }
+            ToolbarItem(placement: .topBarLeading) { SessionClockPill(day: day, gymID: gymID, running: isTime && !isHold && today.isEmpty ? minutes * 60 : 0) }
             // A small picture beside the machine name opens how to use it (since 2.0).
             ToolbarItem(placement: .principal) {
                 if let machine {
@@ -300,6 +300,10 @@ struct MachineScreen: View {
         Button { moveOn(next?.id) } label: {
             VStack(spacing: 0) {
                 Text(leaving)
+                if today.isEmpty {
+                    // Since 3.5 (his question: "have I done these 55 minutes or not?"): nothing is saved before Done.
+                    Text("Leaves without saving").font(.caption.weight(.semibold)).lineLimit(1)
+                }
                 if let next {
                     Text("Next: \(next.name)").font(.caption.weight(.semibold)).lineLimit(1)
                 }
@@ -322,7 +326,7 @@ struct MachineScreen: View {
                 .allowsHitTesting(false)
         }
         .accessibilityLabel(leaving)
-        .accessibilityValue(next.map { "Next: \($0.name)" } ?? "")
+        .accessibilityValue(next.map { "Next: \($0.name)" } ?? (today.isEmpty ? "Leaves without saving" : ""))
         .accessibilityIdentifier("machine-done-pill")
     }
 
@@ -1355,13 +1359,11 @@ struct MachineForm: View {
                             .accessibilityIdentifier("machine-rest-usual")
                     }
                     if draft.logs == .weights {
-                    Picker("Weight step", selection: Binding(get: { draft.weightStep }, set: { draft.step = $0 })) {
-                        Text("1 kg").tag(1.0)
-                        Text("2.5 kg").tag(2.5)
-                        Text("5 kg").tag(5.0)
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("machine-step")
+                    // Any step since 3.5 (his ask: "it can be 3, 4, 7"); before, only 1 / 2.5 / 5 kg.
+                    FormNumberRow(title: "Weight step", unit: "kg", id: "machine-step", decimals: true,
+                                  value: Binding(get: { draft.weightStep }, set: { draft.step = GymLog.cleanStep($0) }),
+                                  minus: { draft.step = GymLog.cleanStep(draft.weightStep - 0.5) },
+                                  plus: { draft.step = GymLog.cleanStep(draft.weightStep + 0.5) })
                     Stepper(value: Binding(get: { draft.repsForMore }, set: { draft.topReps = $0 }), in: 3...50) {
                         HStack {
                             Text("More weight at")
@@ -1554,17 +1556,24 @@ struct SessionClockPill: View {
     @Environment(Library.self) private var library
     let day: Date
     let gymID: UUID?
+    /// The time in the Time box of an open bike/treadmill page (since 3.5): the clock keeps going that long
+    /// plus the 20 minutes, so a 55-minute ride no longer makes it stand still at 20 minutes.
+    var running: TimeInterval = 0
     @State private var pulse = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            if let c = library.gym.sessionClock(on: day, gym: gymID, now: context.date) {
+            if let c = library.gym.sessionClock(on: day, gym: gymID, now: context.date, running: running) {
                 HStack(spacing: 6) {
                     Circle()
                         .fill(c.paused ? Theme.muted : SessionGoingLine.green)
                         .frame(width: 7, height: 7)
                         .scaleEffect(pulse && !c.paused ? 1.35 : 1)
                         .opacity(pulse && !c.paused ? 0.55 : 1)
+                    // The word since 3.5: grey alone did not say the clock stands still.
+                    if c.paused {
+                        Text("Paused").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                    }
                     Text(GymVisit.clock(c.seconds))
                         .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
                         .foregroundStyle(c.paused ? Theme.muted : SessionGoingLine.green)

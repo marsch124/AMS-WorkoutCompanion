@@ -119,7 +119,9 @@ extension GymVisit {
 
     /// The session clock: every stretch between two sets counts, but never more than 20 minutes
     /// (plus a time set's own length). Returns the seconds and whether the clock stands still now.
-    public static func active(start: Date, sets: [GymSet], now: Date) -> (seconds: Int, paused: Bool) {
+    /// `running` (since 3.5): the length of a time set being done right now (the bike page's Time box);
+    /// the clock then stands still only after that time plus the 20 minutes.
+    public static func active(start: Date, sets: [GymSet], now: Date, running: TimeInterval = 0) -> (seconds: Int, paused: Bool) {
         var total: TimeInterval = 0
         var from = start
         for set in sets.filter({ $0.at != nil }).sorted(by: { $0.at! < $1.at! }) {
@@ -128,8 +130,9 @@ extension GymVisit {
             from = at
         }
         let tail = max(0, now.timeIntervalSince(from))
-        total += min(tail, idleLimit)
-        return (Int(total), tail > idleLimit)
+        let limit = idleLimit + max(0, running)
+        total += min(tail, limit)
+        return (Int(total), tail > limit)
     }
 }
 
@@ -198,7 +201,7 @@ extension GymLog {
     // MARK: The clock that pauses
 
     /// The session clock on this day at this gym: seconds, and whether it stands still.
-    public func sessionClock(on day: Date, gym: UUID?, now: Date, calendar: Calendar = .current) -> (seconds: Int, paused: Bool)? {
+    public func sessionClock(on day: Date, gym: UUID?, now: Date, running: TimeInterval = 0, calendar: Calendar = .current) -> (seconds: Int, paused: Bool)? {
         guard let start = sessionStart(on: day, gym: gym, calendar: calendar) else { return nil }
         let visit = openVisit(on: day, gym: gym, calendar: calendar)
         let sets = visit?.entries.flatMap(\.sets) ?? []
@@ -206,10 +209,10 @@ extension GymLog {
         if let w = visit?.warmup, w.start <= start {
             guard let wend = w.end else { return (max(0, Int(now.timeIntervalSince(start))), false) }
             if now <= wend { return (max(0, Int(now.timeIntervalSince(start))), false) }
-            let a = GymVisit.active(start: wend, sets: sets, now: now)
+            let a = GymVisit.active(start: wend, sets: sets, now: now, running: running)
             return (Int(wend.timeIntervalSince(start)) + a.seconds, a.paused)
         }
-        return GymVisit.active(start: start, sets: sets, now: now)
+        return GymVisit.active(start: start, sets: sets, now: now, running: running)
     }
 
     // MARK: How it felt, and today against last visit

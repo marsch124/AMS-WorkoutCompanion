@@ -110,7 +110,7 @@ final class WorkoutCompanionUITests: XCTestCase {
         XCTAssertTrue(version.waitForExistence(timeout: 5))
         XCTAssertTrue(version.label.hasPrefix("3.4 ("), version.label)
         app.buttons["settings-new"].tap()
-        XCTAssertTrue(app.staticTexts["whatsnew-3.4"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["whatsnew-3.5"].waitForExistence(timeout: 5))
     }
 
     func testANewWorkoutCanBeCancelled() {
@@ -519,12 +519,14 @@ final class WorkoutCompanionUITests: XCTestCase {
         XCTAssertFalse(app.datePickers["gym-date"].exists)
         app.buttons["machine-Leg press"].tap()
         app.buttons["gym-edit-machine"].tap()
-        let step = app.segmentedControls["machine-step"]
+        // Since 3.5 a number box you type into (his ask: "3, 4, 7 etc."); before, three choices.
+        let step = app.textFields["machine-step"]
         // Since 1.6 the form is longer (an Icon row): scroll down to the machine's settings.
         XCTAssertTrue(app.textFields["machine-name"].waitForExistence(timeout: 5))
         for _ in 0..<3 where !step.isHittable { app.swipeUp() }
         XCTAssertTrue(step.waitForExistence(timeout: 5))
-        step.buttons.element(boundBy: 2).tap()
+        step.tap()
+        step.typeText("7")
         let rest = app.steppers["machine-rest"]
         for _ in 0..<4 { rest.buttons.element(boundBy: 1).tap() }
         app.buttons["machine-save"].tap()
@@ -533,7 +535,7 @@ final class WorkoutCompanionUITests: XCTestCase {
         XCTAssertTrue(kg.waitForExistence(timeout: 5))
         XCTAssertEqual(kg.value as? String, "55")
         app.buttons["gym-weight-plus"].tap()
-        XCTAssertEqual(kg.value as? String, "60")
+        XCTAssertEqual(kg.value as? String, "62")
         app.buttons["gym-set-done"].tap()
         let left = app.staticTexts["gym-rest"]
         XCTAssertTrue(left.waitForExistence(timeout: 3))
@@ -551,7 +553,7 @@ final class WorkoutCompanionUITests: XCTestCase {
         name.typeText("Push-ups")
         app.segmentedControls["machine-logs"].buttons.element(boundBy: 2).tap()
         // Reps only: no weight step, no "More weight at".
-        XCTAssertFalse(app.segmentedControls["machine-step"].exists)
+        XCTAssertFalse(app.textFields["machine-step"].exists)
         XCTAssertFalse(app.steppers["machine-top-reps"].exists)
         XCTAssertTrue(app.steppers["machine-rest"].exists)
         app.buttons["machine-save"].tap()

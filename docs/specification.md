@@ -24,7 +24,7 @@ Version 3.0. iPhone (portrait), iPad (every direction) and Mac (a resizable wind
 - Words: "30 kg × 12", "Body weight × 15"; an entry "30 kg × 12, 12, 10", or "30 × 12, 32.5 × 8 kg" when the weight changes.
 
 ### On this machine (since 1.5)
-- Machine form, weight machines only, section "On this machine": Rest after each set (none = 0, up to 5:00, 15 s steps; usual 1:30), Weight step (1, 2.5 or 5 kg; usual 2.5) and "More weight at" N reps (3–50; usual 12).
+- Machine form, weight machines only, section "On this machine": Rest after each set (none = 0, up to 5:00, 15 s steps; usual 1:30), Weight step (since 3.5 any number 0.5–50 kg, usual 2.5; before: 1, 2.5 or 5) and "More weight at" N reps (3–50; usual 12).
 - The step is used by − / + on the machine and in "Next time" and by the suggestion. When every set last time reached N reps, the next time suggests one step more with N − 2 reps. With rest none, Set done goes straight on to the next set.
 - Machines not changed keep 1:30, 2.5 kg and 12 reps.
 
@@ -834,3 +834,25 @@ One small release (version 3.1, build 1). The owner's apps AMS Triathlon Trainin
 ### Texts and tests
 - What's new (3.4): five items (line removed; board on the iPhone; how it looks; Add machines; everything else as 3.3) plus the How it works note and "Nothing else changed". How it works updated: At the gym (button on every device), Logging a set (faint line gone since 3.4), Planning board (wide and iPhone parts), iPad and Mac. Signs in this app: "In the plan" (dimmed machine) also covers the iPhone's Add machines sheet; no other sign changes.
 - `project.yml` MARKETING_VERSION 3.4, build 1. The version tests expect 3.4 first (`AppTextTests`, `testSettingsShowsTheVersionAndWhatsNew`, `whatsnew-3.4`).
+
+## Version 3.5 — any weight step, session clock on long time exercises, "Leaves without saving" (1 Dec 2026)
+- Build number 1 (3.5 (1)). Three asks from the owner.
+
+### A. Weight step, any size (Edit machine form in `MachineScreen.swift`, row `FormNumberRow` id `machine-step`, rule `GymLog.cleanStep`)
+- **Before (since 1.28):** the row "Weight step" under "On this machine" was a choice of three: 1, 2.5 or 5 kg.
+- **Now:** the row is a number box you can type into (halves allowed: 3, 4, 7, 2.5) with − and + that change it by 0.5 kg. Range 0.5 to 50 kg; every value goes through `GymLog.cleanStep`: rounded to the half kilo, below 0.5 becomes 0.5, above 50 becomes 50.
+- **Stored:** the machine's existing step value is kept as it is (the field already held a number), so every machine keeps its step; unchanged machines stay at 2.5 kg. No data format change.
+- **Used by** (all read the machine's own step, nothing hard-coded to 1 / 2.5 / 5): − and + beside Weight on the machine page, the rest "Weight" row, Next time's weight, the planning board numbers, and the suggestion of one step more ("Try 45 kg — every set last time reached 10 reps").
+
+### B. Session clock on a long time exercise (machine page)
+- **Before:** on a time machine's page (bike, treadmill) the clock stood still (grey) 20 minutes after the last set, even while the 55 minutes were being ridden; not an offline problem, there was just no saved set yet.
+- **Now:** on a time machine's page the clock keeps running for the minutes in its Time box plus 20 minutes (Time box 55 min: stands still only after 75 min; 25 min: after 45 min). Other machines: 20 minutes, as before. The idle time beyond the allowed span is still not counted.
+- **Kept:** saving the time set with Done makes the clock catch up with the full time (a time set counts from when it began, rule of Session time).
+- **Pill (`machine-session-clock`):** running = green with the softly pulsing dot; standing still = grey with the word "Paused" before the time. Before: only grey.
+
+### C. "Back to gym" (`machine-done-pill`)
+- Before any set is saved the button has a second, small line "Leaves without saving", so it is clear nothing typed (for example 55 min) is kept until Done / Set done. After a set it is "Exercise done" without that line. Escape on the Mac does the same as the button.
+
+### Texts and tests
+- What's new (3.5): eight items plus "Nothing else changed". How it works updated: Logging a set, Getting stronger, On this machine, Machines for time, Session time, Next machine, Exercise done and one-hand buttons, Signs in this app (clock pill green running / grey "Paused"; "Leaves without saving").
+- `project.yml` MARKETING_VERSION 3.5. The version tests expect 3.5 first.
