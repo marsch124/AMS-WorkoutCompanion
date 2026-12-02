@@ -12,7 +12,10 @@ struct AMSWorkoutCompanionApp: App {
                 .environment(library)
                 .tint(Theme.accent)
                 // 3.1: amsworkouts://open brings the app to the front; any other address is ignored.
-                .onOpenURL { TrainingLink.handle($0) }
+                // 3.7: amsworkouts://spotify-callback is Spotify's answer after Connect Spotify.
+                .onOpenURL { url in
+                    if !SpotifyRemote.shared.handle(url) { TrainingLink.handle(url) }
+                }
                 // A rest left on the lock screen from before the app was closed (since 1.15).
                 .task {
                     RestLive.end()
@@ -27,11 +30,16 @@ struct AMSWorkoutCompanionApp: App {
         // Leaving the app: the day's automatic backup, if one is due (since 1.7).
         .onChange(of: phase) { _, now in
             if now == .background {
+                // 3.7: Spotify's kit lets go while the app is away, and links again on return.
+                SpotifyRemote.shared.disconnect()
                 library.autoBackupIfDue()
                 library.writeBoardFile()
             }
             // Back in front: what the other devices did meanwhile comes in (3.0).
-            if now == .active { library.cloud?.start() }
+            if now == .active {
+                library.cloud?.start()
+                SpotifyRemote.shared.reconnectIfUseful()
+            }
         }
     }
 }

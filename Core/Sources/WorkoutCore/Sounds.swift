@@ -38,17 +38,26 @@ public struct SoundChoice: Codable, Equatable, Sendable {
     public var pauseMusicInRest: Bool
     /// 3.6 (his pick): two quick nods with AirPods Pro, 3 or Max in = Set done. Off until he switches it on.
     public var nodSetDone: Bool
+    /// 3.7 (his pick): the Spotify playlist that starts when the first gym rest ends, as spotify:playlist:<id>; empty = none.
+    public var gymPlaylist: String
+    /// 3.7: its name as Spotify shows it, so Settings can say which one it is; empty when unknown.
+    public var gymPlaylistName: String
 
     public init(restSound: RestSound = .soft, buzz: Buzz = .strong, spokenCountdown: Bool = true,
-                pauseMusicInRest: Bool = true, nodSetDone: Bool = false) {
+                pauseMusicInRest: Bool = true, nodSetDone: Bool = false,
+                gymPlaylist: String = "", gymPlaylistName: String = "") {
         self.restSound = restSound
         self.buzz = buzz
         self.spokenCountdown = spokenCountdown
         self.pauseMusicInRest = pauseMusicInRest
         self.nodSetDone = nodSetDone
+        self.gymPlaylist = gymPlaylist
+        self.gymPlaylistName = gymPlaylistName
     }
 
-    private enum CodingKeys: String, CodingKey { case restSound, buzz, spokenCountdown, pauseMusicInRest, nodSetDone }
+    private enum CodingKeys: String, CodingKey {
+        case restSound, buzz, spokenCountdown, pauseMusicInRest, nodSetDone, gymPlaylist, gymPlaylistName
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -57,6 +66,8 @@ public struct SoundChoice: Codable, Equatable, Sendable {
         spokenCountdown = (try? c.decodeIfPresent(Bool.self, forKey: .spokenCountdown)) ?? true
         pauseMusicInRest = (try? c.decodeIfPresent(Bool.self, forKey: .pauseMusicInRest)) ?? true
         nodSetDone = (try? c.decodeIfPresent(Bool.self, forKey: .nodSetDone)) ?? false
+        gymPlaylist = (try? c.decodeIfPresent(String.self, forKey: .gymPlaylist)) ?? ""
+        gymPlaylistName = (try? c.decodeIfPresent(String.self, forKey: .gymPlaylistName)) ?? ""
     }
 }
 

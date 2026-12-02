@@ -881,3 +881,28 @@ One small release (version 3.1, build 1). The owner's apps AMS Triathlon Trainin
 ### Texts and tests
 - What's new (3.6): six items (music pause, AirPods press, double nod, Siri, How it works note, "Nothing else changed"). How it works: new chapter "Music and AirPods" (before Rest voice); Rest voice mentions the pause. Signs in this app: nothing new has a mark or colour.
 - The version tests expect 3.6 first (`testWhatsNewIsNewestFirstAndStartsWithThisVersion`, UI test `whatsnew-3.6`).
+
+## Version 3.7 — gym playlist from Spotify (2 Dec 2026)
+- One ask from the owner: start one chosen Spotify playlist at the gym (the 3.6 follow-up).
+
+### A. Settings > Sounds, part "Gym playlist"
+- Box `sounds-playlist`: paste a Spotify "Copy link" of a playlist (Spotify app: ... > Share > Copy link). Under it `sounds-playlist-name` shows the playlist's name, or "Not a Spotify playlist link" when the text is not one. "Remove" clears it. Saved with Save, like the rest of the screen.
+- Button "Connect Spotify" (`sounds-spotify-connect`): opens the Spotify app once to allow the link, then returns. Status line `sounds-spotify-status`: "Connected", "Not connected" or "Spotify app not on this device" (for example on the Mac).
+
+### B. At the gym
+- **Now:** when a rest ends, a gym playlist is set and Spotify is connected, the FIRST rest end of the gym visit starts the playlist. Later rest ends let it play on. The 3.6 pause during rests stays.
+- No playlist, or Spotify not connected: as in 3.6 (whatever music was playing plays on).
+- On a machine page during a rest, with a playlist set but Spotify not connected, a small line with a button: "Spotify not connected — Connect" (`gym-spotify-connect`). Tapping it opens Spotify, which starts the playlist, then returns.
+- The link lasts about an hour. After that, or after Spotify was closed, the line asks for one tap again.
+- Spotify must be installed on the iPhone and signed in. Free and Premium both work; only Premium can pick the playlist exactly (free plays shuffled).
+
+### C. Behind the scenes
+- Spotify iOS SDK 5.0.1 (App Remote), added as a Swift package. Client ID: the app's public id. Redirect: `amsworkouts://spotify-callback`.
+- The token is kept in the Keychain together with the time it was made (that gives the "about an hour").
+- `SpotifyLink.playlistURI(from:)` (Core) turns `https://open.spotify.com/playlist/<id>?si=...` or `spotify:playlist:<id>` into `spotify:playlist:<id>`; anything else gives nothing.
+- The name comes from Spotify's public oEmbed page.
+- `SoundChoice.gymPlaylist` (the pasted text) and `SoundChoice.gymPlaylistName`; empty = none.
+
+### Texts and tests
+- What's new (3.7): eight items (playlist box, Connect Spotify, starts by itself, the line on the machine page, one hour, Spotify on the iPhone / free vs Premium, How it works note, "Nothing else changed"). How it works: chapter "Music and AirPods" gets the gym playlist lines. Signs in this app: nothing new has a mark or colour (the Spotify status is words).
+- Test: `Version37Tests` (link reading). The version tests expect 3.7 first.

@@ -1,0 +1,12 @@
+3.7 - a gym playlist from Spotify
+
+What to try (iPhone, Spotify installed and signed in):
+1. In Spotify: open a playlist, tap the three dots, Share, Copy link.
+2. In the app: Settings > Sounds > Gym playlist. Paste the link into the box. The playlist's name shows under it.
+3. Paste some other text: it says "Not a Spotify playlist link". Tap Remove to clear it, then paste the link again.
+4. Tap Connect Spotify. Spotify opens once, allow it, you come back. The line says "Connected". Tap Save.
+5. At the gym: open a machine, finish a set, wait for the rest to end. The playlist starts.
+6. Finish another set and wait for the rest to end. The playlist plays on.
+7. If you see "Spotify not connected - Connect" on the machine page during a rest, tap it. Spotify opens, starts the playlist and brings you back.
+Free Spotify plays the playlist shuffled; only Premium plays it exactly.
+Not yet tried on a real iPhone. Please tell me what looks wrong.

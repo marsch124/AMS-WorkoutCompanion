@@ -202,9 +202,13 @@ struct MachineScreen: View {
         // No swipe back on the machine page: a finger sliding while tapping a number left the page (since 1.33).
         .noSwipeBack()
         // A locked iPhone still buzzes when the rest is over (since 1.8).
-        .onChange(of: restEnd) { _, end in
+        .onChange(of: restEnd) { before, end in
             // 3.6: his music pauses for the rest and comes back when it ends (Settings › Sounds).
             Cues.shared.holdMusic(end != nil)
+            // 3.7: the rest is over (or skipped): his gym playlist starts, or plays on.
+            if before != nil, end == nil {
+                SpotifyRemote.shared.restEnded(visit: visit.id, pauseInRest: Cues.shared.sounds.pauseMusicInRest)
+            }
             RestAlarm.set(end, "Set \(today.count + 1) on \(machine?.name ?? "the machine")")
             // …and the countdown on the lock screen and in the Dynamic Island (since 1.15).
             RestLive.show(end.map {
@@ -583,6 +587,29 @@ struct MachineScreen: View {
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Gym.fill.opacity(0.5), lineWidth: 1))
     }
 
+    /// 3.7: a gym playlist is chosen but Spotify is not linked right now — one tap links it and starts the playlist.
+    @ViewBuilder private var spotifyLine: some View {
+        let spotify = SpotifyRemote.shared
+        let playlist = Cues.shared.sounds.gymPlaylist
+        if !playlist.isEmpty, !spotify.connected, spotify.installed {
+            HStack(spacing: 8) {
+                Text("Spotify not connected")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+                Button {
+                    spotify.connectAndPlay(playlist, visit: visit.id)
+                } label: {
+                    Label("Connect", systemImage: "link")
+                        .font(.footnote.weight(.semibold))
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                .tint(Gym.tint)
+                .accessibilityIdentifier("gym-spotify-connect")
+            }
+        }
+    }
+
     private func rest(until end: Date) -> some View {
         let left = max(0, end.timeIntervalSince(now))
         return VStack(spacing: 10) {
@@ -613,6 +640,7 @@ struct MachineScreen: View {
             Text("Next: set \(today.count + 1) · \(said(GymSet(kg: isReps ? 0 : kg, reps: reps)))")
                 .font(.subheadline)
                 .foregroundStyle(Theme.muted)
+            spotifyLine
             // Change the next set's weight while resting (since 1.31, his ask).
             if !isReps && !isTime {
                 restRow("Weight", unit: "kg", id: "gym-rest-weight", value: $kg, decimals: true, box: .restKg,

@@ -11,7 +11,7 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "3.6"
+    MARKETING_VERSION: "3.7"
     # Build number, short since 1.19 (his ask): 1 for each new version, then 2, 3 … for another build of it.
     CURRENT_PROJECT_VERSION: "1"
 packages:
@@ -24,6 +24,10 @@ packages:
   AMSIcons:
     url: https://github.com/marsch124/AMS-Icons
     revision: 089121f5be32406f60908b5f3e0120da79a1e8c7
+  # 3.7: Spotify's own iOS kit (App Remote) — his gym playlist starts when a rest ends.
+  SpotifyiOS:
+    url: https://github.com/spotify/ios-sdk
+    exactVersion: 5.0.1
 targets:
   AMSWorkoutCompanion:
     type: application
@@ -35,6 +39,7 @@ targets:
     dependencies:
       - package: WorkoutCore
       - package: AMSIcons
+      - package: SpotifyiOS
       - target: RestWidget
     settings:
       base:
@@ -86,7 +91,8 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.schabbauer.AMSWorkoutCompanion
             CFBundleURLSchemes: [amsworkouts]
-        LSApplicationQueriesSchemes: [amsworkoutsync]
+        # 3.7: spotify, to know whether the Spotify app is on the iPhone (and for its kit).
+        LSApplicationQueriesSchemes: [amsworkoutsync, spotify]
   # Draws the rest on the lock screen and in the Dynamic Island (since 1.15).
   RestWidget:
     type: app-extension
