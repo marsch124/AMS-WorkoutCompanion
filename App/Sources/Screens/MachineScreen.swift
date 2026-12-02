@@ -133,6 +133,8 @@ struct MachineScreen: View {
                     entry
                 }
 
+                spotifyLine
+
                 if !today.isEmpty {
                     nextTimeRow
                     painRow
@@ -587,19 +589,23 @@ struct MachineScreen: View {
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Gym.fill.opacity(0.5), lineWidth: 1))
     }
 
-    /// 3.7: a gym playlist is chosen but Spotify is not linked right now — one tap links it and starts the playlist.
+    /// 3.7: a gym playlist is chosen but Spotify is not linked during a rest — one tap links it and starts the playlist.
+    /// 3.7.1: also after a rest end where Spotify did not start the playlist ("Play playlist").
     @ViewBuilder private var spotifyLine: some View {
         let spotify = SpotifyRemote.shared
         let playlist = Cues.shared.sounds.gymPlaylist
-        if !playlist.isEmpty, !spotify.connected, spotify.installed {
+        let notLinked = restEnd != nil && !spotify.connected
+        if !playlist.isEmpty, spotify.installed, notLinked || spotify.startFailed {
             HStack(spacing: 8) {
-                Text("Spotify not connected")
+                Text(spotify.startFailed ? "Spotify did not start" : "Spotify not connected")
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
+                    .accessibilityIdentifier("gym-spotify-words")
                 Button {
                     spotify.connectAndPlay(playlist, visit: visit.id)
                 } label: {
-                    Label("Connect", systemImage: "link")
+                    Label(spotify.startFailed ? "Play playlist" : "Connect",
+                          systemImage: spotify.startFailed ? "play.fill" : "link")
                         .font(.footnote.weight(.semibold))
                 }
                 .buttonStyle(.borderedProminent)
@@ -607,6 +613,7 @@ struct MachineScreen: View {
                 .tint(Gym.tint)
                 .accessibilityIdentifier("gym-spotify-connect")
             }
+            .frame(maxWidth: .infinity)
         }
     }
 
@@ -640,7 +647,6 @@ struct MachineScreen: View {
             Text("Next: set \(today.count + 1) · \(said(GymSet(kg: isReps ? 0 : kg, reps: reps)))")
                 .font(.subheadline)
                 .foregroundStyle(Theme.muted)
-            spotifyLine
             // Change the next set's weight while resting (since 1.31, his ask).
             if !isReps && !isTime {
                 restRow("Weight", unit: "kg", id: "gym-rest-weight", value: $kg, decimals: true, box: .restKg,

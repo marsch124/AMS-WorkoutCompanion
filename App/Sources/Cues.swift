@@ -53,6 +53,31 @@ final class Cues {
     /// (not mixed), which makes Spotify and the others pause; letting go tells them to play on.
     private var holdingMusic = false
 
+    /// 3.7.1: things that must wait until the app has let go of the sound — Spotify refuses to start
+    /// while the app still holds it (the "Set 2" word at the end of a rest). Run right after letting go.
+    private var afterRelease: [() -> Void] = []
+
+    func whenSoundFree(_ action: @escaping () -> Void) {
+        if busy == 0, !holdingMusic {
+            action()
+        } else {
+            afterRelease.append(action)
+        }
+    }
+
+    private func letGo() {
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        let waiting = afterRelease
+        afterRelease = []
+        // A short moment, so the other app sees the sound is free before it is asked to play.
+        if !waiting.isEmpty {
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                waiting.forEach { $0() }
+            }
+        }
+    }
+
     func holdMusic(_ on: Bool) {
         guard !quiet else { return }
         if on {
@@ -66,9 +91,7 @@ final class Cues {
             guard holdingMusic else { return }
             holdingMusic = false
             // A word still playing ("Set 2") lets go when it ends (cueFinished).
-            if busy == 0 {
-                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-            }
+            if busy == 0 { letGo() }
         }
     }
 
@@ -81,7 +104,7 @@ final class Cues {
         releasing = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 400_000_000)
             guard !Task.isCancelled, self.busy == 0 else { return }
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            self.letGo()
         }
     }
 
@@ -116,7 +139,7 @@ final class Cues {
         releasing?.cancel()
         busy = 0
         holdingMusic = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        letGo()
     }
 
     /// The last three seconds of a countdown. With `spoken` the voice counts and the tick stays quiet.

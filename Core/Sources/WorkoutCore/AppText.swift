@@ -10,6 +10,11 @@ public struct Release: Sendable, Equatable {
 /// The words of Settings: What's new (every version, newest first) and How it works.
 public enum AppText {
     public static let releases: [Release] = [
+        Release(version: "3.7.1", date: "2 December 2026", items: [
+            "Fixed: the gym playlist did not start when a rest ended. Before (3.7): the voice said \"Set 2\" and then nothing played — the app was still holding the sound for that word when it asked Spotify to start, and Spotify said no. Now: the app first lets go of the sound, then asks Spotify, and asks a second time a moment later if Spotify did not answer.",
+            "New: if Spotify still does not start, the machine page says \"Spotify did not start\" with a button \"Play playlist\". Tap it: Spotify opens, starts your gym playlist and brings you back.",
+            "Good to know: keep the Spotify app open in the background at the gym (do not swipe it away). Nothing else changed.",
+        ]),
         Release(version: "3.7", date: "2 December 2026", items: [
             "New: a gym playlist. Where: Settings → Sounds, the new part \"Gym playlist\". Before (3.6): the music pauses in a rest and plays on by itself, but you had to start your playlist in Spotify yourself. Now: paste a Spotify playlist link into the box (in Spotify: ••• › Share › Copy link). The playlist's name shows under the box. If the text is not a playlist link, it says \"Not a Spotify playlist link\". \"Remove\" clears it. Save keeps it, as everything on that screen.",
             "New: the button \"Connect Spotify\" in the same part. It opens the Spotify app once to allow the link, then brings you back. Under it a line says \"Connected\", \"Not connected\", or \"Spotify app not on this device\" (for example on the Mac).",

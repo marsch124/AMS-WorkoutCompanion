@@ -1,0 +1,10 @@
+3.7.1 - the gym playlist now starts after a rest
+
+Fixed: after a rest the voice said "Set 2" and no music played. The app now waits until the word is over, then asks Spotify, and asks once more if needed.
+
+What to try (iPhone, Spotify installed, signed in, open in the background):
+1. Settings > Sounds > Gym playlist: your playlist is there and the line says "Connected" (if not, tap Connect Spotify, then Save).
+2. Open a machine, finish a set, wait for the rest to end. After "Set 2" your playlist starts.
+3. Next rest: the music pauses, then plays on after the rest.
+4. If the machine page says "Spotify did not start", tap "Play playlist": Spotify opens, plays it, and brings you back.
+Not yet tried on a real iPhone. Please tell me what you hear.

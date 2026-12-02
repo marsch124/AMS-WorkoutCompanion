@@ -21,6 +21,8 @@ final class SpotifyRemote: NSObject {
     private(set) var connected = false
     /// Words for Settings and the machine page when something went wrong ("Spotify said no").
     private(set) var problem: String?
+    /// 3.7.1: the playlist should have started at a rest end but Spotify did not take it — the machine page offers a button.
+    private(set) var startFailed = false
 
     /// The visit his playlist was started for; later rest ends of that visit only let it play on.
     private var startedFor: UUID?
@@ -62,6 +64,7 @@ final class SpotifyRemote: NSObject {
     /// Machine page › Connect: Spotify opens and starts his playlist straight away, then comes back.
     func connectAndPlay(_ playlist: String, visit: UUID) {
         pauseAfterConnect = false
+        startFailed = false
         startedFor = visit
         authorize(playing: playlist)
     }
@@ -127,12 +130,35 @@ final class SpotifyRemote: NSObject {
         }
     }
 
+    /// 3.7.1: asked only once the app has let go of the sound (Spotify refused while "Set 2" was still speaking),
+    /// tried a second time a moment later, and on a second no the machine page offers "Play playlist".
     private func play(_ what: RestEndMusic?) {
-        guard let player = remote.playerAPI else { return }
+        guard let what else { return }
+        Cues.shared.whenSoundFree { [weak self] in self?.send(what, tries: 2) }
+    }
+
+    private func send(_ what: RestEndMusic, tries: Int) {
+        guard let player = remote.playerAPI, remote.isConnected else {
+            if case .startPlaylist = what { startFailed = true }
+            return
+        }
+        let answer: SPTAppRemoteCallback = { [weak self] _, error in
+            Task { @MainActor in
+                guard let self else { return }
+                if error == nil {
+                    self.startFailed = false
+                } else if tries > 1 {
+                    try? await Task.sleep(nanoseconds: 1_200_000_000)
+                    self.send(what, tries: tries - 1)
+                } else if case .startPlaylist = what {
+                    self.startFailed = true
+                }
+            }
+        }
         switch what {
-        case .startPlaylist(let uri): player.play(uri, callback: nil)
-        case .resume: player.resume(nil)
-        default: break
+        case .startPlaylist(let uri): player.play(uri, callback: answer)
+        case .resume: player.resume(answer)
+        case .asBefore: break
         }
     }
 
@@ -187,6 +213,8 @@ extension SpotifyRemote: SPTAppRemoteDelegate {
     nonisolated func appRemote(_ appRemote: SPTAppRemote, didFailConnectionAttemptWithError error: Error?) {
         Task { @MainActor in
             connected = false
+            // A rest end was waiting for the link: the playlist did not start — the machine page says so.
+            if case .startPlaylist = waiting { startFailed = true }
             waiting = nil
         }
     }
