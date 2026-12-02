@@ -69,12 +69,27 @@ final class SpotifyRemote: NSObject {
         authorize(playing: playlist)
     }
 
+    /// 3.7.2: Spotify opens for a moment, starts the playlist and sends him back (only with the app in front).
+    private func wake(_ playlist: String, visit: UUID) {
+        guard UIApplication.shared.applicationState == .active else {
+            startFailed = true
+            return
+        }
+        pauseAfterConnect = false
+        startedFor = visit
+        startFailed = false
+        authorize(playing: playlist)
+    }
+
     private func authorize(playing uri: String) {
         guard !quiet else { return }
         problem = nil
         remote.authorizeAndPlayURI(uri) { [weak self] ok in
             Task { @MainActor in
-                if !ok { self?.problem = "Spotify did not open — is it installed and signed in?" }
+                if !ok {
+                    self?.problem = "Spotify did not open — is it installed and signed in?"
+                    if !uri.isEmpty { self?.startFailed = true }
+                }
             }
         }
     }
@@ -90,6 +105,7 @@ final class SpotifyRemote: NSObject {
             remote.connect()
         } else {
             pauseAfterConnect = false
+            startFailed = true
             problem = answer?[SPTAppRemoteErrorDescriptionKey].map { "Spotify said: \($0)" } ?? "Spotify did not allow the link."
         }
         return true
@@ -115,10 +131,15 @@ final class SpotifyRemote: NSObject {
         let playlist = SoundChoice.load().gymPlaylist
         switch RestEndMusic.decide(playlist: playlist, connected: connected, startedFor: startedFor, visit: visit) {
         case .asBefore:
-            // Not linked right now but a key that still holds: link and start or resume once linked.
-            if !playlist.isEmpty, Token.load() != nil {
-                waiting = startedFor == visit ? (pauseInRest ? .resume : nil) : .startPlaylist(playlist)
-                if case .startPlaylist = waiting { startedFor = visit }
+            guard !playlist.isEmpty else { return }
+            if startedFor != visit {
+                // 3.7.2: his test — the link is almost always gone by the rest end: a paused Spotify is put to sleep
+                // by the iPhone, which cuts the link. So the first rest end wakes Spotify the way "Play playlist" does:
+                // Spotify opens for a moment, starts the playlist and sends him straight back.
+                Cues.shared.whenSoundFree { [weak self] in self?.wake(playlist, visit: visit) }
+            } else if pauseInRest, Token.load() != nil {
+                // A later rest: 3.6's letting go makes Spotify play on; with the link back, make sure.
+                waiting = .resume
                 reconnectIfUseful()
             }
         case .startPlaylist(let uri):
@@ -139,7 +160,7 @@ final class SpotifyRemote: NSObject {
 
     private func send(_ what: RestEndMusic, tries: Int) {
         guard let player = remote.playerAPI, remote.isConnected else {
-            if case .startPlaylist = what { startFailed = true }
+            if case .startPlaylist(let uri) = what, let visit = startedFor { wake(uri, visit: visit) }
             return
         }
         let answer: SPTAppRemoteCallback = { [weak self] _, error in
@@ -150,8 +171,9 @@ final class SpotifyRemote: NSObject {
                 } else if tries > 1 {
                     try? await Task.sleep(nanoseconds: 1_200_000_000)
                     self.send(what, tries: tries - 1)
-                } else if case .startPlaylist = what {
-                    self.startFailed = true
+                } else if case .startPlaylist(let uri) = what, let visit = self.startedFor {
+                    // 3.7.2: Spotify did not take it through the link — wake it instead.
+                    self.wake(uri, visit: visit)
                 }
             }
         }

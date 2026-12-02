@@ -1,0 +1,10 @@
+3.7.2 - the gym playlist starts by itself after the first rest
+
+Fixed: 3.7.1 showed "Spotify did not start" and only the "Play playlist" button worked. Now the app does what that button does, by itself.
+
+What to try (iPhone, Spotify installed and signed in):
+1. Open a machine, finish a set, wait for the rest to end.
+2. After "Set 2", Spotify opens for a moment, starts your gym playlist, and you are back on the machine page.
+3. Next rests: the music pauses during the rest and plays on after it; Spotify does not open again.
+4. If "Spotify did not start" still shows, tap "Play playlist".
+Please tell me whether the jump to Spotify and back feels OK.

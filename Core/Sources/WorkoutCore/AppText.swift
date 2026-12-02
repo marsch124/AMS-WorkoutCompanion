@@ -10,6 +10,10 @@ public struct Release: Sendable, Equatable {
 /// The words of Settings: What's new (every version, newest first) and How it works.
 public enum AppText {
     public static let releases: [Release] = [
+        Release(version: "3.7.2", date: "2 December 2026", items: [
+            "Fixed: the gym playlist still did not start by itself after the first rest (3.7.1 showed \"Spotify did not start\", and only the \"Play playlist\" button worked). Why: during the rest Spotify is paused, and the iPhone puts a paused Spotify to sleep, which cuts the app's link to it. Now: at the end of the first rest of a gym visit the app does what the button does — Spotify opens for a moment, starts your gym playlist and brings you straight back to the machine page.",
+            "After later rests nothing opens: the music pauses in the rest and plays on after it, as before. The \"Play playlist\" button stays for when Spotify cannot be opened (for example the iPhone was locked at that moment).",
+        ]),
         Release(version: "3.7.1", date: "2 December 2026", items: [
             "Fixed: the gym playlist did not start when a rest ended. Before (3.7): the voice said \"Set 2\" and then nothing played — the app was still holding the sound for that word when it asked Spotify to start, and Spotify said no. Now: the app first lets go of the sound, then asks Spotify, and asks a second time a moment later if Spotify did not answer.",
             "New: if Spotify still does not start, the machine page says \"Spotify did not start\" with a button \"Play playlist\". Tap it: Spotify opens, starts your gym playlist and brings you back.",
